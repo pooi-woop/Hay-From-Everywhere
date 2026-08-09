@@ -11,7 +11,7 @@
 		packageId 是 mod 的唯一身份证，全小写、无空格。
 		格式约定：作者名.mod名
 	-->
-	<packageId>pooi-woop.hayfromeverywhere</packageId>
+	<packageId>pooiwoop.hayfromeverywhere</packageId>
 
 	<!-- 支持的游戏版本 -->
 	<supportedVersions>

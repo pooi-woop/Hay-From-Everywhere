@@ -39,7 +39,7 @@ namespace HayFE.HayFromEverywhere
         static HayFE_Startup()
         {
             // 参数是本 mod 的 patch ID，全局唯一即可，一般用 packageId
-            new Harmony("pooi-woop.hayfromeverywhere").PatchAll();
+            new Harmony("pooiwoop.hayfromeverywhere").PatchAll();
         }
     }
 
