@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+
+	<!-- mod 在列表里显示的名字 -->
+	<name>Hay From Everywhere 万物皆产干草</name>
+
+	<!-- 作者名（必填，发布到创意工坊时会显示） -->
+	<author>Pooi-Woop</author>
+
+	<!--
+		packageId 是 mod 的唯一身份证，全小写、无空格。
+		格式约定：作者名.mod名
+	-->
+	<packageId>pooi-woop.hayfromeverywhere</packageId>
+
+	<!-- 支持的游戏版本 -->
+	<supportedVersions>
+		<li>1.6</li>
+	</supportedVersions>
+
+	<!--
+		本 mod 用了 Harmony（C# 补丁库）。
+		Harmony 是绝大多数 C# mod 的前置，这里声明依赖后，
+		游戏会在玩家没订阅 Harmony 时弹窗提示。
+	-->
+	<modDependencies>
+		<li>
+			<packageId>brrainz.harmony</packageId>
+			<displayName>Harmony</displayName>
+			<steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+			<downloadUrl>https://steamcommunity.com/workshop/filedetails/?id=2009463077</downloadUrl>
+		</li>
+	</modDependencies>
+
+	<!-- 保证本 mod 排在 Harmony 之后加载 -->
+	<loadAfter>
+		<li>brrainz.harmony</li>
+	</loadAfter>
+
+	<description>
+原版里动物吃的干草只能靠专门种植获得。
+
+本 mod 让【任何】被小人收获/割取/砍伐的植物都额外掉落干草：
+· 野生杂草（蒲公英、草丛、浆果丛等）：成熟干草产量的 75%
+· 粮食作物（水稻、土豆等可种植作物）：40%
+· 树木：75%（毕竟树叶多）
+
+掉落数量随植物生长程度线性缩放，并和正常收获一样受到小人"种植收获率"（种植技能）影响。
+以上比例均可在 mod 设置中调整。
+
+---
+
+Vanilla hay only comes from haygrass. This mod makes EVERY plant drop bonus hay when harvested/cut/chopped:
+· Wild weeds (dandelions, grass, berry bushes...): 75% of a mature haygrass yield
+· Food crops (rice, potatoes...): 40%
+· Trees: 75% (all those leaves!)
+
+Amount scales with plant growth and the pawn's Plant Harvest Yield stat, just like normal harvests. All ratios are configurable in mod settings.
+	</description>
+
+</ModMetaData>
