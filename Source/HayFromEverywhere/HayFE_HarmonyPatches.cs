@@ -1,3 +1,5 @@
+using System;
+using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -36,10 +38,50 @@ namespace HayFE.HayFromEverywhere
     [StaticConstructorOnStartup]
     public static class HayFE_Startup
     {
+        /// <summary>日志前缀，方便玩家在游戏日志里一眼认出本 mod 的输出。</summary>
+        private const string LogTag = "[Hay From Everywhere]";
+
         static HayFE_Startup()
         {
-            // 参数是本 mod 的 patch ID，全局唯一即可，一般用 packageId
-            new Harmony("pooiwoop.hayfromeverywhere").PatchAll();
+            try
+            {
+                // 参数是本 mod 的 patch ID，全局唯一即可，与 About.xml 的 packageId 保持一致。
+                // 显式传入本程序集，确保 PatchAll 扫描到的是这个 DLL。
+                Harmony harmony = new Harmony("pooiwoop.hayfromeverywhere");
+                harmony.PatchAll(Assembly.GetExecutingAssembly());
+
+                // ---- 启动诊断：确认补丁真的挂上了 ----
+                // 砍树 / 割杂草 / 收作物在 1.6 里都汇聚到 Plant.PlantCollected 这一个出口
+                // （由 JobDriver_PlantWork 调用，且无子类 override），所以只挂这一个方法即可全覆盖。
+                bool patched = false;
+                foreach (MethodBase method in harmony.GetPatchedMethods())
+                {
+                    if (method != null && method.DeclaringType == typeof(Plant) && method.Name == "PlantCollected")
+                    {
+                        patched = true;
+                        break;
+                    }
+                }
+
+                if (patched)
+                {
+                    Log.Message(LogTag + " Harmony 补丁已成功挂到 Plant.PlantCollected（砍树 / 割杂草 / 收作物的统一出口），mod 已生效。");
+                }
+                else
+                {
+                    Log.Error(LogTag + " 补丁未能挂到 Plant.PlantCollected——游戏版本可能已更改收获方法，或与其它 mod 冲突。本 mod 不会掉落干草。");
+                }
+
+                // 顺便确认干草 / 干草原的 Def 查到了（查不到时 Postfix 会静默不掉落）。
+                if (HayFE_Refs.HayDef == null || HayFE_Refs.HaygrassDef == null)
+                {
+                    Log.Error(LogTag + " 找不到干草(Hay) 或 干草原(Haygrass) 的 Def，本 mod 不会掉落干草。请确认游戏版本为 1.6。");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(LogTag + " 应用 Harmony 补丁时发生异常: " + ex);
+            }
         }
     }
 
@@ -58,6 +100,12 @@ namespace HayFE.HayFromEverywhere
     public static class HayFE_PlantCollected_Patch
     {
         /// <summary>
+        /// 诊断用：只在每次进游戏后的前几次收获时打印计算日志，避免刷屏。
+        /// 用来确认补丁有没有真的触发、以及算出来的数量是多少。
+        /// </summary>
+        private static int diagLogsLeft = 3;
+
+        /// <summary>
         /// 用来在"收获前"临时保存植物状态的小容器。
         ///
         /// 为什么需要它：PlantCollected 执行完后，这株植物通常已经被销毁了
@@ -70,6 +118,7 @@ namespace HayFE.HayFromEverywhere
         /// </summary>
         private class CapturedState
         {
+            public string defName;     // 植物的 defName（仅用于诊断日志）
             public Map map;            // 植物所在的地图
             public IntVec3 cell;       // 植物所在的格子坐标
             public float growth;       // 生长程度（0.0 ~ 1.0，1.0 = 完全成熟）
@@ -88,6 +137,7 @@ namespace HayFE.HayFromEverywhere
         {
             __state = new CapturedState
             {
+                defName = __instance.def.defName,
                 map = __instance.Map,
                 cell = __instance.Position,
                 growth = __instance.Growth,
@@ -157,6 +207,15 @@ namespace HayFE.HayFromEverywhere
             // 比如 13.5 会有 50% 概率出 13、50% 概率出 14，
             // 长期平均值正好是 13.5，比直接四舍五入更平滑
             int count = GenMath.RoundRandom(amount);
+
+            // 诊断日志（每次进游戏只打印前几次收获）：确认补丁触发 + 展示算出来的数量。
+            // 如果这条日志一直不出现，说明补丁没生效（多半是没重新编译 / Mods 目录里是旧 DLL）。
+            if (diagLogsLeft > 0)
+            {
+                diagLogsLeft--;
+                Log.Message($"[Hay From Everywhere] 收获诊断: 植物={__state.defName} 生长度={__state.growth:0.##} 比例={percent:0.##} 干草数量={count}");
+            }
+
             if (count <= 0) return;
 
             // 造出干草物品并设置数量
