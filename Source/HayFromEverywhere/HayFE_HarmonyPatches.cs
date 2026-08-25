@@ -21,8 +21,8 @@ namespace HayFE.HayFromEverywhere
         /// <summary>干草物品（原版 defName 就叫 "Hay"）</summary>
         public static readonly ThingDef HayDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hay");
 
-        /// <summary>干草原这种植物（原版 defName 就叫 "Haygrass"）</summary>
-        public static readonly ThingDef HaygrassDef = DefDatabase<ThingDef>.GetNamedSilentFail("Haygrass");
+        /// <summary>干草原这种植物（原版 defName 是 "Plant_Haygrass"）</summary>
+        public static readonly ThingDef HaygrassDef = DefDatabase<ThingDef>.GetNamedSilentFail("Plant_Haygrass");
     }
 
     /// <summary>
